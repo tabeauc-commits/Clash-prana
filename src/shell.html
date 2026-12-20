@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Clash Prana</title>
+<meta name="claude:search" content="Clash Prana est un jeu de cartes et de stratégie en temps réel, en arène, jouable à plusieurs sur smartphone en 1 contre 1, 2 contre 2 ou en mini-tournoi. Univers médiéval fantastique : chevaliers, dragons, sorcière, roi, rennes de guerre, sorts de givre et de météore, pour faire tomber le donjon adverse. Decks au hasard ou en draft, combos de cartes, émotes pour chambrer, musique médiévale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Cinzel+Decorative:wght@700;900&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--pcb:#243466;--pcb2:#141f42;--deep:#0c1430;--cu:#e8b84a;--cu2:#a87a22;--silk:#f6ecd2;--blue:#2f7df6;--red:#ef5a3c;--ink:#f4f1e6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--pcb2);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:12px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+input{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--cu2);background:var(--deep);color:var(--silk);padding:0 12px;width:100%;user-select:text}
+h1,h2,.bung{font-family:'Cinzel Decorative',Bungee,serif;font-weight:900;line-height:1.05;margin:0}
+body.ingame{overflow:hidden;height:100%}
+.scr{position:relative;min-height:100dvh;display:none;flex-direction:column;background:var(--pcb);background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.06),transparent 40%),linear-gradient(var(--pcb),var(--pcb2))}
+.scr.on{display:flex}
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.btn{background:var(--cu);color:#2a1700;font-weight:800;padding:0 18px;box-shadow:0 4px 0 var(--cu2);font-size:17px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cu2)}
+.btn.alt{background:var(--silk);color:var(--deep);box-shadow:0 4px 0 #b9b4a2}
+.btn.ghost{background:transparent;color:var(--silk);box-shadow:none;border:2px solid rgba(244,241,230,.35)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(0,0,0,.25);border:2px solid rgba(244,241,230,.25);padding:0 14px;border-radius:22px;min-height:40px}
+.chip.on{background:var(--cu);color:#2a1700;border-color:var(--cu);font-weight:800}
+.panel{background:rgba(0,0,0,.22);border:2px solid rgba(224,164,60,.35);border-radius:16px;padding:14px}
+.muted{opacity:.75;font-size:14px}
+#homeArt{width:100%;aspect-ratio:16/11;max-height:30dvh;object-fit:cover;border-radius:18px;display:block;background:var(--pcb2)}
+.title{font-size:40px;letter-spacing:1px;color:var(--cu);text-shadow:0 3px 0 #5a3a0a}
+.title small{display:block;letter-spacing:0;font:600 16px Rubik,sans-serif;color:var(--silk);text-shadow:none;margin-top:6px}
+.lbl{font-weight:600;font-size:14px;margin-bottom:6px;display:block}
+.code{font-size:48px;letter-spacing:6px;color:var(--cu);text-align:center}
+.pl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.2);min-height:48px}
+.pl b{flex:1}
+.tag{font-size:13px;font-weight:800;padding:4px 10px;border-radius:10px;background:#555}
+.tag.t0{background:var(--blue)}.tag.t1{background:var(--red)}.tag.t2{background:#5d6b66}
+/* draft */
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cbig{background:var(--silk);color:var(--deep);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;text-align:left;box-shadow:0 4px 0 #b9b4a2;min-height:0}
+.cbig img{width:100%;aspect-ratio:1;border-radius:10px;background:var(--deep)}
+.cbig .nm{font-weight:800;font-size:14px;line-height:1.15}
+.cbig .ds{font-size:12px;line-height:1.25}
+.cbig .cb{font-size:11px;font-weight:800;color:#8a4b00;background:#ffe2a8;border-radius:6px;padding:2px 5px}
+.cost{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#7b2cd1;color:#fff;font-weight:800;font-size:14px;border:2px solid #fff}
+.deckgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mini{position:relative;background:var(--silk);border-radius:10px;padding:4px;color:var(--deep);font-size:11px;font-weight:600;text-align:center;line-height:1.1}
+.mini img{width:100%;aspect-ratio:1;border-radius:7px;display:block;background:var(--deep)}
+.mini .cost{position:absolute;top:-6px;left:-6px;width:22px;height:22px;font-size:12px}
+.combo{background:#ffe2a8;color:#5a3000;border-radius:10px;padding:6px 10px;font-size:14px}
+/* jeu */
+#game{position:fixed;inset:0;background:#16241a;overflow:hidden}
+#hudTop,#hudBot{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:14px}
+#hudTop{padding-top:max(6px,env(safe-area-inset-top))}
+.names{flex:1;display:flex;flex-direction:column;line-height:1.15;font-weight:600}
+.crowns{font-family:Bungee;font-size:20px}
+#timer{font-family:Bungee;font-size:22px;text-align:center;min-width:84px}
+#timer small{display:block;font:800 11px Rubik;color:var(--cu)}
+#cv{flex:1;display:block;width:100%;min-height:0;touch-action:none}
+#hand{display:flex;gap:6px;padding:6px 8px 4px;align-items:flex-end}
+.hc{flex:1 1 0;position:relative;background:var(--silk);border-radius:12px;padding:4px;min-height:0;box-shadow:0 3px 0 #b9b4a2;transition:transform .1s}
+.hc img{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:var(--deep);pointer-events:none}
+.hc .cost{position:absolute;top:-6px;left:-4px;z-index:2}
+.hc .nm{color:var(--deep);font-size:10px;font-weight:800;text-align:center;line-height:1.05;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--cu),0 8px 0 #b9b4a2}
+.hc.low img{filter:grayscale(1) brightness(.6)}
+.hc.wait{opacity:.4}
+#nextc{flex:0 0 46px;text-align:center;font-size:10px;font-weight:800}
+#nextc img{width:42px;height:42px;border-radius:8px;background:var(--deep);display:block;margin:2px auto 0;opacity:.85}
+#elx{margin:2px 10px calc(8px + env(safe-area-inset-bottom));height:26px;border-radius:13px;background:#1b0d33;border:2px solid #b07cff;position:relative;overflow:hidden}
+#elxF{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#8a3cf0,#d06cff)}
+#elxT{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;text-shadow:0 1px 2px #000}
+#elxG{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.45) calc(10% - 2px) 10%)}
+.ib{background:rgba(255,255,255,.12);min-width:44px;padding:0 8px;font-size:20px}
+#emoP{position:absolute;left:8px;right:8px;bottom:150px;background:rgba(6,42,28,.97);border:2px solid var(--cu);border-radius:16px;padding:10px;display:none;z-index:5}
+#emoP.on{display:block}
+#emoP .eg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#emoP .eg button{background:rgba(255,255,255,.1);font-size:24px}
+#emoP .eg button.w{grid-column:span 2;font-size:15px;font-weight:800}
+#emoP .pq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#emoP .pq button{background:var(--silk);color:var(--deep);font-size:13px;font-weight:600;padding:4px 6px;line-height:1.15}
+.bub{position:absolute;z-index:6;background:var(--silk);color:var(--deep);border-radius:16px;padding:6px 12px;font-weight:800;max-width:70%;box-shadow:0 4px 0 rgba(0,0,0,.3);animation:pop .25s ease-out;pointer-events:none}
+.bub .who{display:block;font-size:11px;opacity:.7}
+.bub .e{font-size:30px;line-height:1.1}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#endO{position:absolute;inset:0;background:rgba(4,26,17,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:8;padding:20px;text-align:center}
+#endO.on{display:flex}
+#endT{font-size:40px;color:var(--cu)}
+#fiche{position:fixed;inset:0;background:rgba(2,16,10,.75);display:none;align-items:flex-end;justify-content:center;z-index:15;padding:10px}
+#fiche.on{display:flex}
+#fBox{width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;background:var(--silk);color:var(--deep);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;animation:pop .2s ease-out;user-select:text}
+.fh{display:flex;gap:12px;align-items:flex-start}.fh img{width:96px;height:96px;border-radius:14px;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.fn{font-size:22px;color:#6b2a1a}
+#fBox .muted{opacity:.8}
+.st{width:100%;border-collapse:collapse;font-size:14px}.st td{padding:5px 4px;border-bottom:1px solid rgba(0,0,0,.1)}.st td:first-child{opacity:.7;width:42%}.st td:last-child{font-weight:600}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.bar{font-size:12px;font-weight:600}.bar i{display:block;height:9px;background:rgba(0,0,0,.12);border-radius:5px;overflow:hidden;margin-top:2px}.bar b{display:block;height:100%;background:linear-gradient(90deg,#0d5c3c,#2fae6f)}
+.fr{font-size:14px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.06)}.fr b{display:block;font-size:12px}
+.fr.good{background:#d8f3e1}.fr.bad{background:#fbe0d9}
+.combo.on{outline:3px solid #2fae6f}
+.ib2{align-self:flex-start;font-size:12px;font-weight:800;background:#0d5c3c;color:#fff;border-radius:8px;padding:4px 10px;margin-top:2px}
+button.mini{border:0;cursor:pointer;min-height:0}
+.hc.t0{background:linear-gradient(#e3e9ee,#b8c3cc)}.hc.t1{background:linear-gradient(#f4f1e6,#d9d3bd)}.hc.t2{background:linear-gradient(#ffe39a,#d9a43c)}.hc.t3{background:linear-gradient(#e2cdff,#a77be8)}
+#hudTop{background:linear-gradient(180deg,rgba(239,90,60,.25),transparent)}#hudBot{background:linear-gradient(0deg,rgba(47,125,246,.22),transparent)}
+#timer{background:rgba(0,0,0,.45);border-radius:12px;padding:2px 10px;border:2px solid rgba(224,164,60,.5)}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--silk);color:var(--deep);font-weight:800;padding:10px 16px;border-radius:12px;z-index:20;display:none;max-width:90%;text-align:center}
+#toast.on{display:block}
+.help p{margin:.4em 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="scr on" id="home"><div class="wrap">
+ <canvas id="homeArt" width="640" height="440"></canvas>
+ <h1 class="title">Clash Prana<small>La bataille de cartes du royaume. Dragons, sorcières et chevaliers : fais tomber le donjon adverse.</small></h1>
+ <div><span class="lbl">Ton prénom</span><input id="nm" maxlength="14" autocomplete="off" placeholder="Prénom">
+ <div class="chips" id="quick" style="margin-top:8px"></div></div>
+ <div class="panel"><span class="lbl">Jouer seul contre l'ordinateur</span>
+  <div class="row"><button class="btn alt" id="bT1">Solo 1 contre 1</button><button class="btn alt" id="bT2">Solo 2 contre 2</button></div></div>
+ <span class="lbl" style="margin:4px 0 -6px">Jouer avec les collègues</span>
+ <button class="btn" id="bCreate">Créer une partie</button>
+ <div class="row"><input id="joinCode" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center"><button class="btn alt" id="bJoin">Rejoindre</button></div>
+ <div class="row"><button class="btn ghost" id="bCat">Les cartes</button><button class="btn ghost" id="bHelp">Comment jouer</button></div>
+ <p class="muted" id="netInfo"></p>
+</div></section>
+
+<section class="scr" id="lobby"><div class="wrap">
+ <div class="row" style="align-items:center"><h2 style="font-size:22px">Salle du trône</h2><button class="btn ghost" id="bLeave" style="flex:0 0 auto">Quitter</button></div>
+ <div class="panel" style="text-align:center"><div class="muted">Code à donner aux collègues</div><div class="code bung" id="lbCode">----</div></div>
+ <div><span class="lbl">Joueurs <span class="muted" id="lbHint"></span></span><div id="lbPl" style="display:flex;flex-direction:column;gap:6px"></div></div>
+ <div id="lbCfg" class="panel" style="display:flex;flex-direction:column;gap:10px"></div>
+ <div id="lbTour"></div>
+ <button class="btn" id="bStart">Lancer la partie</button>
+ <p class="muted" id="lbWait"></p>
+</div></section>
+
+<section class="scr" id="deck"><div class="wrap">
+ <h2 id="dkT" style="font-size:24px">Draft</h2>
+ <p class="muted" id="dkS" style="margin:0"></p>
+ <div id="dkMain"></div>
+ <div><span class="lbl">Ton deck</span><div class="deckgrid" id="dkDeck"></div></div>
+ <div id="dkCombos" style="display:flex;flex-direction:column;gap:6px"></div>
+ <button class="btn" id="dkGo" style="display:none">C'est parti !</button>
+ <p class="muted" id="dkWait"></p>
+</div></section>
+
+<section class="scr" id="wait"><div class="wrap" style="flex:1;justify-content:center;text-align:center">
+ <h2 style="font-size:26px;color:var(--cu)">Préparation des decks…</h2><p id="waitT" class="muted"></p>
+</div></section>
+
+<section class="scr" id="game">
+ <div id="hudTop"><div class="names" id="nTop"></div><div class="crowns" id="crTop" style="color:var(--red)">0</div><div id="timer">3:00</div></div>
+ <canvas id="cv"></canvas>
+ <div id="hudBot"><div class="names" id="nBot"></div><div class="crowns" id="crBot" style="color:var(--blue)">0</div><button class="ib" id="bEmo" aria-label="Émotes">😄</button><button class="ib" id="bSnd" aria-label="Son">🔊</button></div>
+ <div id="hand"></div>
+ <div id="elx"><div id="elxF"></div><div id="elxG"></div><div id="elxT">5 W</div></div>
+ <div id="emoP"><div class="eg" id="emoG"></div><div class="pq" id="emoQ"></div></div>
+ <div id="endO"><h2 id="endT" class="bung">Victoire</h2><p id="endS"></p><div id="endB" class="row" style="width:100%;max-width:420px"></div></div>
+</section>
+
+<section class="scr" id="help"><div class="wrap help">
+ <h2 style="font-size:26px;color:var(--cu)">Comment jouer</h2>
+ <p><b>But :</b> détruire le donjon du roi adverse (3 couronnes d'un coup), ou plus de tours de garde que l'autre équipe en 3 minutes. Égalité : prolongation d'1 minute, la première tour qui tombe gagne.</p>
+ <p><b>Mana :</b> chaque carte coûte du mana, qui se rechargent tout seuls (jusqu'à 10). Dernière minute : recharge ×2, prolongation ×3.</p>
+ <p><b>Poser une carte :</b> touche une carte puis touche l'arène (ou fais-la glisser). Troupes et bâtiments dans ta moitié, sorts n'importe où.</p>
+ <p><b>Les règles de base :</b> le corps à corps ne touche pas les volants. Les dégâts de zone écrasent les essaims. Rennes, Troll, Gnome artificier et Dragon de siège ne visent que les bâtiments : une Tour de mage ou une Baliste les détourne. La Sorcière et l'Autel de feu font fondre les gros.</p>
+ <p><b>Combos :</b> certaines paires de cartes dans le même deck se renforcent (Cavalerie, Nid de dragon, Tournée générale…). Le draft les signale.</p>
+ <p><b>Decks :</b> en <i>aléatoire</i>, 8 cartes tirées au sort. En <i>draft</i>, 8 tours : tu choisis 1 carte parmi 3.</p>
+ <p><b>2 contre 2 :</b> chaque joueur a son mana et son deck, l'équipe partage ses tours.</p>
+ <p><b>Fiches :</b> touche « Les cartes » à l'accueil ou « Fiche » pendant le draft. En combat, les cartes servent seulement à jouer.</p>
+ <p><b>Chambrer :</b> bouton 😄 en jeu, émotes et piques du royaume.</p>
+ <p><b>Jouer à 4 :</b> un joueur crée la partie et donne le code, les autres le rejoignent. L'hôte garde le jeu ouvert au premier plan : c'est son téléphone qui fait tourner la partie.</p>
+ <button class="btn" id="bHelpX">Compris</button>
+</div></section>
+<section class="scr" id="cat"><div class="wrap">
+ <div class="row" style="align-items:center"><h2 style="font-size:26px;color:var(--cu)">Les cartes</h2><button class="btn ghost" id="bCatX" style="flex:0 0 auto">Retour</button></div>
+ <p class="muted" style="margin:0">Touche une carte pour voir sa fiche : stats, rôle, contre quoi elle est bonne ou faible.</p>
+ <div class="deckgrid" id="catG"></div>
+ <span class="lbl">Les 8 combos (2 cartes dans le même deck)</span><div id="catC" style="display:flex;flex-direction:column;gap:6px"></div>
+ <div class="panel"><b>Tours</b><div class="muted">Tour de garde : 1500 PV, 69 dégâts/s, portée 7,5, sol et air. Donjon du roi : 2600 PV, 70 dégâts/s, portée 7. Le roi dort tant que son donjon n'est pas touché ou qu'une tour de garde n'est pas tombée.</div></div>
+</div></section>
+<div id="fiche"><div id="fBox"></div></div>
+<div id="toast"></div>
+<!--CORE-->
+<!--UI-->
+</body>
+</html>
